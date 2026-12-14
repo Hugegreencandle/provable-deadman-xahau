@@ -1,5 +1,20 @@
 # Provable dead-man switch (Xahau Hook)
 
+> **Correction (2026-12-14).** Two statements below claim more than our prover now proves.
+> - **emit-budget** ("cumulative released <= CAP", and the two-beneficiary conservation step): the formal
+>   PROVEN from our prover's emit-budget driver was withdrawn on 2026-12-05, because the driver kept missing
+>   kinds of path. The hooks still pass every emit-budget check the driver has today. This is a statement
+>   about the tool, not a finding that these hooks overspend: the property is no longer formally proven by
+>   our prover.
+> - **"Any owner activity resets the clock"**: this was never formally proven. The proof covers the other
+>   direction only: a release happens only after the timeout, and a transaction that is not the owner's
+>   cannot reset the timer. That the owner's own transaction writes the timer is shown on testnet only for the arming payment
+>   (testnet_smoke_2026-08-15.txt); that later owner activity resets it is neither proven nor in that log.
+>
+> The prover engine issues listed in xahc-prover's notice of 2026-11-15 (state deletes, state keys built
+> from transaction data) do not apply to these hooks: they write two constant 1-byte keys with 8-byte
+> values and never delete state. The other properties listed stand as stated, within their model.
+
 A dead-man / inheritance switch for a Xahau account: if the owner goes silent for longer than a
 configured timeout, one capped allotment is released to a nominated beneficiary. Any owner activity
 resets the clock. The owner is never locked out.
@@ -47,7 +62,7 @@ Against this exact bytecode, with a symbolic-execution + SMT prover (proves the 
 inputs, or returns a concrete counterexample):
 
 - **inactivity-release** — a release implies `now >= last_seen + TMO` (never before the timeout)
-- **emit-budget** — cumulative released ≤ `CAP`
+- **emit-budget** — cumulative released ≤ `CAP` *(formal PROVEN withdrawn 2026-12-05; see the correction above)*
 - **emit-dst-lock** — every release goes only to the nominated beneficiary
 - **trigger-lock** — release only on the account's own Cron fire
 - **nospend** — at most one release per fire

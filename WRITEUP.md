@@ -1,5 +1,20 @@
 # A dead-man switch you can prove won't misfire
 
+> **Correction (2026-12-14).** Two statements below claim more than our prover now proves.
+> - **emit-budget** ("cumulative released <= CAP", and the two-beneficiary conservation step): the formal
+>   PROVEN from our prover's emit-budget driver was withdrawn on 2026-12-05, because the driver kept missing
+>   kinds of path. The hooks still pass every emit-budget check the driver has today. This is a statement
+>   about the tool, not a finding that these hooks overspend: the property is no longer formally proven by
+>   our prover.
+> - **"Any owner activity resets the clock"**: this was never formally proven. The proof covers the other
+>   direction only: a release happens only after the timeout, and a transaction that is not the owner's
+>   cannot reset the timer. That the owner's own transaction writes the timer is shown on testnet only for the arming payment
+>   (testnet_smoke_2026-08-15.txt); that later owner activity resets it is neither proven nor in that log.
+>
+> The prover engine issues listed in xahc-prover's notice of 2026-11-15 (state deletes, state keys built
+> from transaction data) do not apply to these hooks: they write two constant 1-byte keys with 8-byte
+> values and never delete state. The other properties listed stand as stated, within their model.
+
 A dead-man switch is simple to describe and dangerous to get wrong. You want funds to pass to
 someone after you go silent for long enough, with no custodian holding your keys and no multisig to
 coordinate. On Xahau you can build this as a Hook on your own account. It watches for your activity,
@@ -22,7 +37,7 @@ possible input, or returns a concrete counterexample. The shipping single-benefi
 - A release implies `now >= last_seen + TMO`. It never pays before the timeout.
 - Only your own transaction resets the timer. A scammer depositing dust can never keep the switch
   from firing, and cannot push the release out either.
-- The lifetime total paid never exceeds the configured `CAP`.
+- The lifetime total paid never exceeds the configured `CAP`. *(Formal PROVEN withdrawn 2026-12-05; see the correction above.)*
 - Every release goes to the nominated beneficiary. The hook cannot be driven to pay anyone else.
 - At most one release per firing, release only on the account's own Cron fire, persisted state never
   moves backwards, and the hook always terminates cleanly.
